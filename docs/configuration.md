@@ -3,6 +3,9 @@
 All configuration properties support Spring Boot's standard configuration mechanisms (application.yml,
 environment variables, etc.).
 
+HTTP security checks support PATCH requests and use the configured connect and read timeouts.
+Redirects are not followed: the scanner evaluates the response of the requested endpoint itself.
+
 | Property                                                             | Description                                                                                                                                            | Default                       | Required                         |
 |----------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------|----------------------------------|
 | `jeap.governance.environment`                                        | Environment of the service(DEV, REF, ABN, PROD).                                                                                                       | -                             | Yes                              |
