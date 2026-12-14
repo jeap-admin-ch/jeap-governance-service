@@ -1,0 +1,69 @@
+# Runs like an instance: under a context path, so the MCP endpoint is /jeap-governance-service/mcp and the OAuth
+# discovery has to carry the context path as well.
+spring:
+  application:
+    name: governance-mcp-test
+  autoconfigure:
+    # Test the real authentication instead of the permit-all chain of the jEAP security test starter
+    exclude: ch.admin.bit.jeap.security.test.resource.configuration.PermitAllWebSecurityConfiguration
+  main:
+    banner-mode: off
+server:
+  servlet:
+    context-path: /jeap-governance-service
+jeap:
+  governance:
+    environment: PROD
+    archrepo:
+      url: http://localhost:1
+    dataimport:
+      enabled: true
+      cron-expression: "-"
+    scoring:
+      cron-expression: "-"
+    deploymentlog:
+      enabled: false
+    reactionobserver:
+      enabled: false
+    prometheus:
+      enabled: false
+    secscan:
+      enabled: false
+    message-contract:
+      url: http://localhost:1/api/contracts/version-status?env={environment}
+      username: user
+      password: secret
+    rules:
+      active:
+        - id: mcp-rule-a
+          weight: 10
+        - id: mcp-rule-b
+          weight: 5
+          violation-delay: 7d
+          parameters:
+            exempt-paths: "/api/public"
+      component-exemptions:
+        - id: exemption-both
+          component-name: jme-b-service
+          rule-id:
+            - mcp-rule-a
+          reason: "Exempted"
+        - id: exemption-expired
+          component-name: jme-d-service
+          rule-id:
+            - mcp-rule-a
+          reason: "Was migrating"
+          until: "2020-01-01"
+  monitor:
+    prometheus:
+      secure: false
+  security:
+    oauth2:
+      resourceserver:
+        system-name: testsystem
+        authorization-server:
+          # The issuer of the tokens of jeap-spring-boot-mcp-starter-test; the JWK set URI is set per test run
+          issuer: http://localhost/auth
+  mcp:
+    security:
+      resource-uri: http://localhost/jeap-governance-service/mcp

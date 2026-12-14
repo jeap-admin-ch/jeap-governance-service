@@ -12,6 +12,7 @@ import ch.admin.bit.jeap.governance.reportdata.ReportingRuleState;
 import ch.admin.bit.jeap.governance.reportdata.ReportingRuleSystemConformanceRate;
 import ch.admin.bit.jeap.governance.reportdata.ReportingScore;
 import ch.admin.bit.jeap.governance.reportdata.ReportingSystemScore;
+import ch.admin.bit.jeap.governance.reportdata.RuleComment;
 import ch.admin.bit.jeap.governance.reportdata.TrendIndicator;
 import ch.admin.bit.jeap.governance.web.api.docs.DocsApiReader.RulesData;
 import ch.admin.bit.jeap.governance.web.api.docs.DocsApiReader.SystemsData;
@@ -118,7 +119,7 @@ class DocsApiDtoFactory {
     }
 
     private RuleStateDto ruleState(ReportingRuleState ruleState) {
-        Comment comment = Comment.of(ruleState.stateComment());
+        RuleComment comment = RuleComment.of(ruleState.stateComment());
         return new RuleStateDto(ruleState.ruleId(), ruleState.label(), stateValue(ruleState.state()),
                 comment.summary(), comment.details(), offset(ruleState.modifiedAt()));
     }
@@ -171,7 +172,7 @@ class DocsApiDtoFactory {
     }
 
     private GracePeriodComponentDto gracePeriodComponent(ReportingRuleGracePeriodComponent component) {
-        Comment comment = Comment.of(component.getStateComment());
+        RuleComment comment = RuleComment.of(component.getStateComment());
         return new GracePeriodComponentDto(component.getSystemName(), component.getComponentName(),
                 comment.summary(), comment.details(),
                 offset(component.getViolationDetectedAt()), offset(component.getGracePeriodEndsAt()));
@@ -231,24 +232,5 @@ class DocsApiDtoFactory {
 
     private LocalDate day(ZonedDateTime dateTime) {
         return dateTime == null ? null : dateTime.withZoneSameInstant(zone).toLocalDate();
-    }
-
-    /**
-     * A rule comment is plain text: its first line is the summary, every further non-blank line one item.
-     */
-    record Comment(String summary, List<String> details) {
-
-        static Comment of(String stateComment) {
-            if (stateComment == null || stateComment.isBlank()) {
-                return new Comment(null, List.of());
-            }
-            List<String> lines = stateComment.strip().lines().toList();
-            List<String> details = lines.stream()
-                    .skip(1)
-                    .map(String::strip)
-                    .filter(line -> !line.isEmpty())
-                    .toList();
-            return new Comment(lines.getFirst().strip(), details);
-        }
     }
 }

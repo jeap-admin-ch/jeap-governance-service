@@ -90,6 +90,22 @@ Built on Java 25 and the `jeap-spring-boot-parent` (Spring Boot 4).
 - `jeap-governance-docservice/` - Outbound connection to the jEAP Doc Service (`DocServiceAutoConfiguration`): the
   webhook call after every completed scoring run (package `docservice.webhook`), like the other connector modules.
   Its end-to-end test `DocServiceWebhookIT` lives in `jeap-governance-web`, as it needs the whole application.
+- `jeap-governance-mcp/` - Opt-in MCP server for AI agents (package `mcp`), not part of `jeap-governance-service-instance`
+  because the jEAP MCP starter makes `jeap.mcp.security.resource-uri` mandatory. Read-only tools `find_systems`,
+  `get_system`, `get_component` (`GovernanceMcpSystemTools`) and `find_rules`, `get_rule`, `explain_violation` (`GovernanceMcpRuleTools`)
+  on `/mcp`, modelled on `jeap-archrepo-mcp`. Conventions: `GovernanceMcpEnvironmentPostProcessor` contributes the
+  Spring AI / starter defaults at lowest precedence (not a `@PropertySource`, which loads too late); every tool class
+  carries the meta-annotation `@McpToolAccess` = `@governanceMcpAccess.anonymous or hasRole('governance-documentation',
+  'read')`: **open by default** - the module sets the starter's `jeap.mcp.security.anonymous-access` to `true`, and
+  `McpAccess` reads the same property - and the docs API's role once an instance sets it to `false`. This is a deliberate decision (see `docs/mcp.md`,
+  Security), including that rule comments reveal unprotected endpoints; do not flip the default without asking; all
+  reads go through `GovernanceQueries` (`@TransactionalReadReplica` with a timeout, `@RetryOnDatabaseFailover`) on the
+  report data, so the numbers match the docs API; business errors are `McpToolException`s with a code from
+  `ToolErrorCodes`. Its ITs (`McpIntegrationTestBase`) live in this module, not in `jeap-governance-web` (the exception to the
+  rule below, like in `jeap-archrepo-mcp`), and run on a fixed port under the context path, because the test JWKS is
+  served by the application itself; the query logic has Docker-free unit tests on real report data
+  (`GovernanceQueriesTest`, fixtures in `ReportDataFixtures`). The comment format is shared with the docs API
+  (`RuleComment` in report-data). User documentation: `docs/mcp.md`.
 - `jeap-governance-web/` - Spring Boot application entry point (`GovernanceApplication`), REST controllers (
   `ManagementController` at `/api/management`, the docs API for the jEAP Doc Service at `/docs-api` in package
   `ch.admin.bit.jeap.governance.web.api.docs`), security config, OpenAPI config.
@@ -168,7 +184,7 @@ Each module registers via `META-INF/spring/org.springframework.boot.autoconfigur
   `DocServiceAutoConfiguration`,
   `CoreRulesAutoConfiguration`,
   `DependencyRulesAutoConfiguration`, `MessagingRulesAutoConfiguration`, `PactRulesAutoConfiguration`,
-  `PrometheusAutoconfiguration`, `SecscanAutoconfiguration`, `ReactionObserverConfiguration`
+  `PrometheusAutoconfiguration`, `SecscanAutoconfiguration`, `ReactionObserverConfiguration`, `GovernanceMcpConfig` (opt-in module)
 
 `DeploymentLogConfiguration` uses
 `@ConditionalOnProperty(name="jeap.governance.deploymentlog.enabled", havingValue="true", matchIfMissing=true)`.
@@ -240,7 +256,7 @@ Defined in `ImportOrder` classes within archrepo and deploymentlog modules:
 - `setPomVersions.sh` updates the version across all module POMs.
 - When working on a feature branch, increase the version to `x.y.z-SNAPSHOT` in the POMs.
 - When bumping the version, also update the changelog, and update version/date in `publiccode.yml`.
-- Changelog: Add a new section for the updated version, add a "### Changed" section beneath it, describe the changes on
+- Changelog: Add a new section for the updated version, add a "### Added" / "### Changed" / ... section beneath it (Keep a Changelog headings), describe the changes on
   the feature branch, and set today's date for the new version
 - When the version on a feature branch has not yet been bumped compared to master, ask the user if a major, minor or
   patch version bump should be performed, and update the version accordingly.

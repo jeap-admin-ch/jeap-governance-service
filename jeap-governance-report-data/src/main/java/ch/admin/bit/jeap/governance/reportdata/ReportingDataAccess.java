@@ -12,12 +12,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
+import java.util.Arrays;
 import java.util.List;
-import java.util.Objects;
 import java.util.Set;
-
-import static ch.admin.bit.jeap.governance.domain.ComponentType.isIgnoredForGovernance;
-import static java.util.stream.Collectors.toUnmodifiableSet;
 
 @Component
 @RequiredArgsConstructor
@@ -102,12 +99,10 @@ public class ReportingDataAccess {
     }
 
     Set<Long> findIgnoredComponentIds() {
-        return systemRepository.findAll().stream()
-                .flatMap(system -> system.getSystemComponents().stream())
-                .filter(component -> isIgnoredForGovernance(component.getType()))
-                .map(SystemComponent::getId)
-                .filter(Objects::nonNull)
-                .collect(toUnmodifiableSet());
+        List<ComponentType> ignoredTypes = Arrays.stream(ComponentType.values())
+                .filter(type -> type.isIgnoredForGovernance())
+                .toList();
+        return Set.copyOf(systemComponentRepository.findIdsByTypes(ignoredTypes));
     }
 
 }

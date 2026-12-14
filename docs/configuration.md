@@ -56,6 +56,21 @@ Redirects are not followed: the scanner evaluates the response of the requested 
 | `jeap.governance.doc-service.webhook.client-registration`            | Spring Security OAuth2 client registration the webhook is called with                                                                                  | -                             | Yes, if the webhook is enabled   |
 | `jeap.governance.doc-service.webhook.timeout`                        | Connect and read timeout of the webhook call                                                                                                           | `PT10S`                       | No                               |
 
+## MCP server
+
+See [MCP server](mcp.md).
+
+The MCP server is active as soon as the optional module `jeap-governance-mcp` is on the classpath. It needs the
+external URL of its endpoint and the system name of the semantic roles:
+
+| Property                                          | Required | Default | Description                                                                                                                                  |
+|---------------------------------------------------|----------|---------|----------------------------------------------------------------------------------------------------------------------------------------------|
+| `jeap.mcp.security.resource-uri`                  | yes      | -       | The external URL of the MCP endpoint, including the context path, e.g. `https://governance.example.ch/jeap-governance-service/mcp`           |
+| `jeap.security.oauth2.resourceserver.system-name` | yes      | -       | The system name of the role `<system-name>_@governance-documentation_#read`. **The service refuses to start with the module without it**    |
+| `jeap.mcp.security.anonymous-access`              | no       | `true`  | Whether the tools are open to every caller, without a token. `false` requires the role `governance-documentation` / `read` - see [Security](mcp.md#security). The module's default; the starter's own is `false` |
+| `jeap.governance.mcp.query-timeout-seconds`       | no       | `9`     | Transaction timeout of the tool queries, which becomes their statement timeout; keep it below the tool timeouts                              |
+| `jeap.governance.mcp.landscape-query-timeout-seconds` | no   | `13`    | The same for `find_systems` and `find_rules`, which prepare the data of the whole landscape; keep it below their tool timeouts |
+
 ## Job Locks
 
 The data import and the scoring each hold a lock (ShedLock, table `shedlock`) while they run, so that only one instance
@@ -211,4 +226,5 @@ spring:
 
 - [Architecture](architecture.md) — modules, domain model and database schema.
 - [Docs API](docs-api.md) — the read API for the Doc Service and the webhook after scoring.
+- [MCP server](mcp.md) — the optional tools for AI agents.
 - [Rules](rules.md) — the built-in governance rules and their parameters.

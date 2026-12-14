@@ -34,6 +34,8 @@ Apache License Version 2.0
  * ch.admin.bit.jeap:jeap-reaction-observer-header-starter - [ch.admin.bit.jeap:jeap-reaction-observer-header-starter](https://github.com/jeap-admin-ch/jeap-reaction-observer/tree/main/jeap-reaction-observer-header-starter)
  * ch.admin.bit.jeap:jeap-spring-boot-application-starter - [ch.admin.bit.jeap:jeap-spring-boot-application-starter](https://github.com/jeap-admin-ch/jeap-spring-boot-starters/tree/main/jeap-spring-boot-application-starter)
  * ch.admin.bit.jeap:jeap-spring-boot-logging-starter - [ch.admin.bit.jeap:jeap-spring-boot-logging-starter](https://github.com/jeap-admin-ch/jeap-spring-boot-starters/tree/main/jeap-spring-boot-logging-starter)
+ * ch.admin.bit.jeap:jeap-spring-boot-mcp-starter - [ch.admin.bit.jeap:jeap-spring-boot-mcp-starter](https://github.com/jeap-admin-ch/jeap-spring-boot-mcp-starter/tree/main/jeap-spring-boot-mcp-starter)
+ * ch.admin.bit.jeap:jeap-spring-boot-mcp-starter-test - [ch.admin.bit.jeap:jeap-spring-boot-mcp-starter-test](https://github.com/jeap-admin-ch/jeap-spring-boot-mcp-starter/tree/main/jeap-spring-boot-mcp-starter-test)
  * ch.admin.bit.jeap:jeap-spring-boot-monitoring-starter - [ch.admin.bit.jeap:jeap-spring-boot-monitoring-starter](https://github.com/jeap-admin-ch/jeap-spring-boot-starters/tree/main/jeap-spring-boot-monitoring-starter)
  * ch.admin.bit.jeap:jeap-spring-boot-postgresql-aws-starter - [ch.admin.bit.jeap:jeap-spring-boot-postgresql-aws-starter](https://github.com/jeap-admin-ch/jeap-spring-boot-starters/tree/main/jeap-spring-boot-postgresql-aws-starter)
  * ch.admin.bit.jeap:jeap-spring-boot-rest-request-tracing - [ch.admin.bit.jeap:jeap-spring-boot-rest-request-tracing](https://github.com/jeap-admin-ch/jeap-spring-boot-starters/tree/main/jeap-spring-boot-rest-request-tracing)
@@ -45,6 +47,7 @@ Apache License Version 2.0
  * ch.admin.bit.jeap:jeap-spring-boot-tx - [ch.admin.bit.jeap:jeap-spring-boot-tx](https://github.com/jeap-admin-ch/jeap-spring-boot-starters/tree/main/jeap-spring-boot-tx)
  * libGDX jnigen library - [com.badlogicgames.jnigen:jnigen-commons](https://github.com/libgdx/gdx-jnigen)
  * libGDX jnigen library - [com.badlogicgames.jnigen:jnigen-loader](https://github.com/libgdx/gdx-jnigen)
+ * Internet Time Utility - [com.ethlo.time:itu](https://github.com/ethlo/itu)
  * ClassMate - [com.fasterxml:classmate](https://github.com/FasterXML/java-classmate)
  * Jackson-annotations - [com.fasterxml.jackson.core:jackson-annotations](https://github.com/FasterXML/jackson)
  * colormath - [com.github.ajalt:colormath](https://github.com/ajalt/colormath)
@@ -54,6 +57,9 @@ Apache License Version 2.0
  * docker-java-transport - [com.github.docker-java:docker-java-transport](https://github.com/docker-java/docker-java)
  * docker-java-transport-zerodep - [com.github.docker-java:docker-java-transport-zerodep](https://github.com/docker-java/docker-java)
  * JCIP Annotations under Apache License - [com.github.stephenc.jcip:jcip-annotations](http://stephenc.github.com/jcip-annotations)
+ * Java JSON Schema Generator - [com.github.victools:jsonschema-generator](https://github.com/victools/jsonschema-generator)
+ * Java JSON Schema Generator Module – jackson - [com.github.victools:jsonschema-module-jackson](https://github.com/victools/jsonschema-generator)
+ * Java JSON Schema Generator Module – swagger (2.x) - [com.github.victools:jsonschema-module-swagger-2](https://github.com/victools/jsonschema-generator/jsonschema-module-swagger-2)
  * Google Android Annotations Library - [com.google.android:annotations](http://source.android.com/)
  * proto-google-common-protos - [com.google.api.grpc:proto-google-common-protos](https://github.com/googleapis/sdk-platform-java)
  * FindBugs-jsr305 - [com.google.code.findbugs:jsr305](http://findbugs.sourceforge.net/)
@@ -66,6 +72,7 @@ Apache License Version 2.0
  * J2ObjC Annotations - [com.google.j2objc:j2objc-annotations](https://github.com/google/j2objc/)
  * java-diff-utils - [com.googlecode.java-diff-utils:diffutils](http://code.google.com/p/java-diff-utils/)
  * json-path - [com.jayway.jsonpath:json-path](https://github.com/jayway/JsonPath)
+ * JsonSchemaValidator - [com.networknt:json-schema-validator](https://github.com/networknt/json-schema-validator)
  * Nimbus Content Type - [com.nimbusds:content-type](https://bitbucket.org/connect2id/nimbus-content-type)
  * Nimbus LangTag - [com.nimbusds:lang-tag](https://bitbucket.org/connect2id/nimbus-language-tags)
  * Nimbus JOSE+JWT - [com.nimbusds:nimbus-jose-jwt](https://bitbucket.org/connect2id/nimbus-jose-jwt)
@@ -140,6 +147,7 @@ Apache License Version 2.0
  * OpenTelemetry Java - [io.opentelemetry:opentelemetry-sdk-trace](https://github.com/open-telemetry/opentelemetry-java)
  * OpenTelemetry Semantic Conventions Java - [io.opentelemetry.semconv:opentelemetry-semconv](https://github.com/open-telemetry/semantic-conventions-java)
  * perfmark:perfmark-api - [io.perfmark:perfmark-api](https://github.com/perfmark/perfmark)
+ * Non-Blocking Reactive Foundation for the JVM - [io.projectreactor:reactor-core](https://github.com/reactor/reactor-core)
  * Prometheus Metrics Config - [io.prometheus:prometheus-metrics-config](http://github.com/prometheus/client_java/client_java/prometheus-metrics-config)
  * Prometheus Metrics Core - [io.prometheus:prometheus-metrics-core](http://github.com/prometheus/client_java/client_java/prometheus-metrics-core)
  * Prometheus Metrics Exposition Formats - [io.prometheus:prometheus-metrics-exposition-formats](http://github.com/prometheus/client_java/client_java/prometheus-metrics-exposition-formats)
@@ -150,6 +158,7 @@ Apache License Version 2.0
  * REST Assured - [io.rest-assured:rest-assured](https://rest-assured.io/)
  * rest-assured-common - [io.rest-assured:rest-assured-common](https://rest-assured.io/)
  * swagger-annotations - [io.swagger.core.v3:swagger-annotations](https://github.com/swagger-api/swagger-core/modules/swagger-annotations)
+ * swagger-annotations-jakarta - [io.swagger.core.v3:swagger-annotations-jakarta](https://github.com/swagger-api/swagger-core/modules/swagger-annotations-jakarta)
  * swagger-core - [io.swagger.core.v3:swagger-core](https://github.com/swagger-api/swagger-core/modules/swagger-core)
  * swagger-models - [io.swagger.core.v3:swagger-models](https://github.com/swagger-api/swagger-core/modules/swagger-models)
  * Jakarta Dependency Injection - [jakarta.inject:jakarta.inject-api](https://github.com/eclipse-ee4j/injection-api)
@@ -216,11 +225,21 @@ Apache License Version 2.0
  * Spring Core - [org.springframework:spring-core](https://github.com/spring-projects/spring-framework)
  * Spring Expression Language (SpEL) - [org.springframework:spring-expression](https://github.com/spring-projects/spring-framework)
  * Spring JDBC - [org.springframework:spring-jdbc](https://github.com/spring-projects/spring-framework)
+ * Spring Messaging - [org.springframework:spring-messaging](https://github.com/spring-projects/spring-framework)
  * Spring Object/Relational Mapping - [org.springframework:spring-orm](https://github.com/spring-projects/spring-framework)
  * Spring TestContext Framework - [org.springframework:spring-test](https://github.com/spring-projects/spring-framework)
  * Spring Transaction - [org.springframework:spring-tx](https://github.com/spring-projects/spring-framework)
  * Spring Web - [org.springframework:spring-web](https://github.com/spring-projects/spring-framework)
  * Spring Web MVC - [org.springframework:spring-webmvc](https://github.com/spring-projects/spring-framework)
+ * Spring Web MVC transports - [org.springframework.ai:mcp-spring-webmvc](https://github.com/spring-projects/spring-ai)
+ * Spring AI MCP Server Common Auto Configuration for STDIO, SSE and Streamable-HTTP - [org.springframework.ai:spring-ai-autoconfigure-mcp-server-common](https://github.com/spring-projects/spring-ai)
+ * Spring AI MCP Server WebMVC Auto Configuration - [org.springframework.ai:spring-ai-autoconfigure-mcp-server-webmvc](https://github.com/spring-projects/spring-ai)
+ * Spring AI Commons - [org.springframework.ai:spring-ai-commons](https://github.com/spring-projects/spring-ai)
+ * Spring AI MCP Client - [org.springframework.ai:spring-ai-mcp](https://github.com/spring-projects/spring-ai)
+ * Spring AI MCP Java SDK - Annotations - [org.springframework.ai:spring-ai-mcp-annotations](https://github.com/spring-projects/spring-ai)
+ * Spring AI Model - [org.springframework.ai:spring-ai-model](https://github.com/spring-projects/spring-ai)
+ * Spring AI Starter - MCP Server WebMvc - [org.springframework.ai:spring-ai-starter-mcp-server-webmvc](https://github.com/spring-projects/spring-ai)
+ * Spring AI Template StringTemplate - [org.springframework.ai:spring-ai-template-st](https://github.com/spring-projects/spring-ai)
  * spring-boot - [org.springframework.boot:spring-boot](https://spring.io/projects/spring-boot)
  * spring-boot-actuator - [org.springframework.boot:spring-boot-actuator](https://spring.io/projects/spring-boot)
  * spring-boot-actuator-autoconfigure - [org.springframework.boot:spring-boot-actuator-autoconfigure](https://spring.io/projects/spring-boot)
@@ -273,6 +292,7 @@ Apache License Version 2.0
  * spring-boot-starter-tomcat - [org.springframework.boot:spring-boot-starter-tomcat](https://spring.io/projects/spring-boot)
  * spring-boot-starter-tomcat-runtime - [org.springframework.boot:spring-boot-starter-tomcat-runtime](https://spring.io/projects/spring-boot)
  * spring-boot-starter-validation - [org.springframework.boot:spring-boot-starter-validation](https://spring.io/projects/spring-boot)
+ * spring-boot-starter-web - [org.springframework.boot:spring-boot-starter-web](https://spring.io/projects/spring-boot)
  * spring-boot-starter-webmvc - [org.springframework.boot:spring-boot-starter-webmvc](https://spring.io/projects/spring-boot)
  * spring-boot-test - [org.springframework.boot:spring-boot-test](https://spring.io/projects/spring-boot)
  * spring-boot-test-autoconfigure - [org.springframework.boot:spring-boot-test-autoconfigure](https://spring.io/projects/spring-boot)
@@ -349,8 +369,14 @@ BSD License 3
 
  * Protocol Buffers [Core] - [com.google.protobuf:protobuf-java](https://developers.google.com/protocol-buffers/protobuf-java/)
  * ANTLR 4 Runtime - [org.antlr:antlr4-runtime](https://www.antlr.org/antlr4-runtime/)
+ * ANTLR 4 Runtime - [org.antlr:antlr4-runtime](https://www.antlr.org/antlr4-runtime/)
  * Hamcrest - [org.hamcrest:hamcrest](http://hamcrest.org/JavaHamcrest/)
  * asm - [org.ow2.asm:asm](http://asm.ow2.io/)
+
+BSD licence
+-------------------------------
+
+ * ANTLR 3 Runtime - [org.antlr:antlr-runtime](http://www.antlr.org)
 
 Bouncy Castle Licence
 -------------------------------
@@ -432,8 +458,12 @@ MIT License
 -------------------------------
 
  * Java SemVer - [com.github.zafarkhaja:java-semver](https://github.com/zafarkhaja/jsemver)
+ * JTokkit - [com.knuddels:jtokkit](https://github.com/knuddelsgmbh/jtokkit)
  * semver4j - [com.vdurmont:semver4j](https://github.com/vdurmont/semver4j)
  * toml4j - [io.hotmoka:toml4j](http://moandjiezana.com/toml/toml4j)
+ * Java MCP SDK - [io.modelcontextprotocol.sdk:mcp](https://github.com/modelcontextprotocol/java-sdk)
+ * Java MCP SDK Core - [io.modelcontextprotocol.sdk:mcp-core](https://github.com/modelcontextprotocol/java-sdk)
+ * Java MCP SDK JSON Jackson 3 - [io.modelcontextprotocol.sdk:mcp-json-jackson3](https://github.com/modelcontextprotocol/java-sdk)
  * core - [io.pact.plugin.driver:core](https://github.com/pact-foundation/pact-plugins)
  * Logstash Logback Encoder - [net.logstash.logback:logstash-logback-encoder](https://github.com/logfellow/logstash-logback-encoder)
  * Checker Qual - [org.checkerframework:checker-qual](https://checkerframework.org/)
@@ -465,3 +495,8 @@ Public Domain
 
  * HdrHistogram - [org.hdrhistogram:HdrHistogram](http://hdrhistogram.github.io/HdrHistogram/)
  * JSON in Java - [org.json:json](https://github.com/douglascrockford/JSON-java)
+
+The BSD License
+-------------------------------
+
+ * StringTemplate 4 - [org.antlr:ST4](http://nexus.sonatype.org/oss-repository-hosting.html/ST4)

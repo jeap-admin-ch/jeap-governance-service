@@ -1,5 +1,6 @@
 package ch.admin.bit.jeap.governance.domain;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -13,4 +14,9 @@ public interface SystemComponentRepository {
     void deleteById(long systemComponentId);
 
     List<SystemComponentReference> findAllSystemComponentReferences();
+
+    /**
+     * @return the IDs of all components of one of the given types, without loading the components
+     */
+    List<Long> findIdsByTypes(Collection<ComponentType> types);
 }

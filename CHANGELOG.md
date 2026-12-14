@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres
 to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [12.5.0] - 2026-12-14
+
+### Added
+- Opt-in module `jeap-governance-mcp`: an MCP server built on the jEAP MCP starter, with the read-only tools
+  `find_systems`, `get_system`, `get_component`, `find_rules`, `get_rule` and `explain_violation` for AI agents to read scores, trends,
+  rule states with their comments, and rules with their explanation, exemptions and non-compliant components. The
+  tools are open to every caller by default; `jeap.mcp.security.anonymous-access: false` requires the role
+  `governance-documentation` / `read` of the docs API. `explain_violation` explains why a component fails a rule
+  (finding, rule explanation, exemptions, grace period) and what to do about it.
+
+### Changed
+- `SystemComponentRepository.findIdsByTypes` replaces loading every system to find the components ignored for
+  governance in the report data.
+
 ## [12.4.0] - 2026-12-13
 
 ### Dependencies

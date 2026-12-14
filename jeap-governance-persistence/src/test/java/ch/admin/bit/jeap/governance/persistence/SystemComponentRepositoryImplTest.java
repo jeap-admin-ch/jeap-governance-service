@@ -16,6 +16,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
 
 
@@ -137,6 +138,27 @@ class SystemComponentRepositoryImplTest extends PostgresTestContainerBase {
 
         assertNotNull(result);
         assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void findIdsByTypes_returnsTheIdsOfThePersistedComponentsOfThoseTypes() {
+        SystemComponent backend = SystemComponent.builder().name("backend").type(ComponentType.BACKEND_SERVICE).build();
+        SystemComponent gateway = SystemComponent.builder().name("gateway").type(ComponentType.GATEWAY).build();
+        SystemComponent otherGateway = SystemComponent.builder().name("other-gateway").type(ComponentType.GATEWAY).build();
+        createAndPersistSystemWithSystemComponents(backend, gateway, otherGateway);
+
+        assertThat(repository.findIdsByTypes(List.of(ComponentType.GATEWAY)))
+                .containsExactlyInAnyOrder(gateway.getId(), otherGateway.getId());
+        assertThat(repository.findIdsByTypes(List.of(ComponentType.BACKEND_SERVICE, ComponentType.GATEWAY))).hasSize(3);
+        assertThat(repository.findIdsByTypes(List.of(ComponentType.FRONTEND))).isEmpty();
+    }
+
+    @Test
+    void findIdsByTypes_withoutTypes_isEmpty() {
+        createAndPersistSystemWithSystemComponents(
+                SystemComponent.builder().name("backend").type(ComponentType.BACKEND_SERVICE).build());
+
+        assertThat(repository.findIdsByTypes(List.of())).isEmpty();
     }
 
     private void createAndPersistSystemWithSystemComponents(SystemComponent... systemComponents) {

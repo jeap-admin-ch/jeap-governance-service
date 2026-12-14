@@ -28,6 +28,7 @@ for how to configure an instance.
 | Built-in and custom rules                          | [docs/rules.md](docs/rules.md)                       |
 | Plugin mechanism (data import, data deletion)       | [docs/plugin-mechanism.md](docs/plugin-mechanism.md) |
 | Docs API for the jEAP Doc Service, webhook after scoring | [docs/docs-api.md](docs/docs-api.md)           |
+| MCP server for AI agents (optional module)         | [docs/mcp.md](docs/mcp.md)                           |
 | Metrics and recommended alerts                     | [docs/metrics.md](docs/metrics.md)                   |
 
 ## Changes

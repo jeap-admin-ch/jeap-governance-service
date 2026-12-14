@@ -22,6 +22,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.util.ReflectionTestUtils.setField;
 
@@ -49,17 +50,11 @@ class ReportingDataAccessTest {
     private ReportingDataAccess dataAccess;
 
     @Test
-    void findIgnoredComponentIds_returnsPersistedGatewayIdsOnly() {
-        SystemComponent backend = component("backend", ComponentType.BACKEND_SERVICE, 1L);
-        SystemComponent gateway = component("gateway", ComponentType.GATEWAY, 2L);
-        SystemComponent transientGateway = component("transient-gateway", ComponentType.GATEWAY, null);
-        System system = System.builder()
-                .name("system")
-                .systemComponents(List.of(backend, gateway, transientGateway))
-                .build();
-        when(systemRepository.findAll()).thenReturn(List.of(system));
+    void findIgnoredComponentIds_asksForTheIgnoredTypesOnly_withoutLoadingTheSystems() {
+        when(systemComponentRepository.findIdsByTypes(List.of(ComponentType.GATEWAY))).thenReturn(List.of(2L, 5L));
 
-        assertThat(dataAccess.findIgnoredComponentIds()).containsExactly(2L);
+        assertThat(dataAccess.findIgnoredComponentIds()).containsExactlyInAnyOrder(2L, 5L);
+        verifyNoInteractions(systemRepository);
     }
 
     @Test
