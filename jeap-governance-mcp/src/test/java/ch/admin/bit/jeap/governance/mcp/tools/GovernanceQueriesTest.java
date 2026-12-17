@@ -22,6 +22,7 @@ import ch.admin.bit.jeap.governance.reportdata.ReportingSystemsPreparation;
 import ch.admin.bit.jeap.governance.reportdata.TrendIndicator;
 import ch.admin.bit.jeap.governance.reportdata.TrendPeriod;
 import ch.admin.bit.jeap.mcp.McpToolException;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -54,6 +55,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -75,16 +77,25 @@ class GovernanceQueriesTest {
     private final SystemRepository systemRepository = mock(SystemRepository.class);
     private final SchedulerRunRepository schedulerRunRepository = mock(SchedulerRunRepository.class);
 
+    private PreparedRulesCache preparedRules;
     private GovernanceQueries queries;
     private ReportingSystemScore jme;
     private ReportingSystemScore billing;
+
+    @AfterEach
+    void tearDown() {
+        preparedRules.shutdown();
+    }
 
     @BeforeEach
     void setUp() {
         when(schedulerRunRepository.findLastRunDateTime(SchedulerRunTracker.SCORING_JOB_NAME))
                 .thenReturn(Optional.of(SCORED_AT));
-        queries = new GovernanceQueries(systemsPreparation, rulesPreparation, ruleRepository, systemRepository,
-                new LastScoringRun(schedulerRunRepository), new TrendPeriod(30), "governance", CLOCK);
+        LastScoringRun lastScoringRun = new LastScoringRun(schedulerRunRepository);
+        TrendPeriod trendPeriod = new TrendPeriod(30);
+        preparedRules = new PreparedRulesCache(new RulesPreparationRunner(rulesPreparation), lastScoringRun, trendPeriod, CLOCK, 5);
+        queries = new GovernanceQueries(systemsPreparation, rulesPreparation, preparedRules, ruleRepository,
+                systemRepository, lastScoringRun, trendPeriod, "governance", CLOCK);
 
         jme = system("jme", TODAY, List.of(80, 70, 65),
                 component("jme-a-service", TODAY, List.of(90, 90, 90),
@@ -276,6 +287,19 @@ class GovernanceQueriesTest {
     }
 
     @Test
+    void getRule_usesThePreparedDataOfAllRules_whenItIsReady() {
+        stubRules();
+        // Warmed, as after startup or a completed scoring run
+        preparedRules.all(java.time.Duration.ZERO);
+
+        assertThat(queries.getRule("rule-a", 0, 100).conformanceRate()).isEqualTo(60);
+        assertThat(queries.getRule("rule-b", 0, 100).gracePeriodComponents()).hasSize(1);
+
+        verify(rulesPreparation, never()).prepareRule(any(), any(), any());
+        verify(rulesPreparation, times(1)).prepareAllRules(any(), any());
+    }
+
+    @Test
     void getRule_withAGracePeriod_listsTheComponentsWithinIt() {
         stubRules();
 
@@ -358,6 +382,39 @@ class GovernanceQueriesTest {
 
         verify(rulesPreparation, never()).prepareAllRules(any(), any());
         verify(rulesPreparation, never()).prepareRule(eq("rule-a"), any(), any());
+    }
+
+    @Test
+    void findRules_withManyMatches_readsThePreparedDataOfAllRulesOnce() {
+        List<String> ids = List.of("r1", "r2", "r3", "r4", "r5", "r6");
+        when(ruleRepository.getKnownRules()).thenReturn(ids.stream()
+                .map(id -> new RuleDescription(RuleId.of(id), id, null, true, 1, Duration.ZERO, Map.of(), List.of()))
+                .toList());
+        when(ruleRepository.getActiveRuleShares()).thenReturn(Map.of());
+        when(rulesPreparation.prepareAllRules(FROM, TODAY)).thenReturn(ids.stream()
+                .map(id -> rule(id, id, Duration.ZERO, TODAY, List.of(80)))
+                .toList());
+
+        assertThat(queries.findRules(null, true, 0, 50).items()).hasSize(6)
+                .allSatisfy(summary -> assertThat(summary.conformanceRate()).isEqualTo(80));
+        queries.findRules(null, true, 0, 50);
+
+        verify(rulesPreparation, times(1)).prepareAllRules(FROM, TODAY);
+        verify(rulesPreparation, never()).prepareRule(any(), any(), any());
+    }
+
+    @Test
+    void getRule_dropsAPreparedGracePeriodThatHasEndedSinceTheScoringRun() {
+        stubRules();
+        ReportingRule ruleB = rule("rule-b", "Rule B", Duration.ofDays(7), TODAY, List.of());
+        // Prepared before its end, which is now in the past
+        gracePeriod(ruleB, "jme", "jme-a-service", "Outdated:\none", SINCE.minusDays(7), SINCE.minusDays(1));
+        gracePeriod(ruleB, "jme", "jme-b-service", "Outdated:\none", SINCE, SINCE.plusDays(7));
+        when(rulesPreparation.prepareAllRules(FROM, TODAY)).thenReturn(List.of(ruleB));
+        preparedRules.all(Duration.ZERO);
+
+        assertThat(queries.getRule("rule-b", 0, 100).gracePeriodComponents())
+                .extracting(RuleDetails.GracePeriodComponent::component).containsExactly("jme-b-service");
     }
 
     @Test

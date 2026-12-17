@@ -69,7 +69,8 @@ external URL of its endpoint and the system name of the semantic roles:
 | `jeap.security.oauth2.resourceserver.system-name` | yes      | -       | The system name of the role `<system-name>_@governance-documentation_#read`. **The service refuses to start with the module without it**    |
 | `jeap.mcp.security.anonymous-access`              | no       | `true`  | Whether the tools are open to every caller, without a token. `false` requires the role `governance-documentation` / `read` - see [Security](mcp.md#security). The module's default; the starter's own is `false` |
 | `jeap.governance.mcp.query-timeout-seconds`       | no       | `9`     | Transaction timeout of the tool queries, which becomes their statement timeout; keep it below the tool timeouts                              |
-| `jeap.governance.mcp.landscape-query-timeout-seconds` | no   | `13`    | The same for `find_systems` and `find_rules`, which prepare the data of the whole landscape; keep it below their tool timeouts |
+| `jeap.governance.mcp.landscape-query-timeout-seconds` | no   | `13`    | The same for `find_systems` and `find_rules`, which prepare the data of the whole landscape; keep it below their tool timeouts. Also how long `find_rules` waits for the rule data while it is prepared for the first time |
+| `jeap.governance.mcp.rules-preparation-timeout-seconds` | no | `120`   | Statement timeout of the background preparation of the data of all rules |
 
 ## Job Locks
 

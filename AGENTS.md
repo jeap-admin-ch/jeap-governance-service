@@ -103,8 +103,11 @@ Built on Java 25 and the `jeap-spring-boot-parent` (Spring Boot 4).
   report data, so the numbers match the docs API; business errors are `McpToolException`s with a code from
   `ToolErrorCodes`. Its ITs (`McpIntegrationTestBase`) live in this module, not in `jeap-governance-web` (the exception to the
   rule below, like in `jeap-archrepo-mcp`), and run on a fixed port under the context path, because the test JWKS is
-  served by the application itself; the query logic has Docker-free unit tests on real report data
-  (`GovernanceQueriesTest`, fixtures in `ReportDataFixtures`). The comment format is shared with the docs API
+  served by the application itself. `PreparedRulesCache` prepares the report data of all rules in the background once
+  per scoring run and day (warmed after startup and every `ScoringRunCompletedEvent`, served stale while a newer run
+  is prepared), because doing it per call exceeds the tool timeouts on a real landscape; time-dependent filtering
+  (ended grace periods) belongs in `GovernanceQueries`, not in the cached data. The query logic has Docker-free unit
+  tests on real report data (`GovernanceQueriesTest`, fixtures in `ReportDataFixtures`). The comment format is shared with the docs API
   (`RuleComment` in report-data). User documentation: `docs/mcp.md`.
 - `jeap-governance-web/` - Spring Boot application entry point (`GovernanceApplication`), REST controllers (
   `ManagementController` at `/api/management`, the docs API for the jEAP Doc Service at `/docs-api` in package

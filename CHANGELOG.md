@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres
 to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [13.1.1] - 2026-12-17
+
+### Fixed
+- MCP: `find_rules` ran into a timeout on a landscape of some size, because it prepared the report data of all rules
+  on every call. That data is now prepared in the background once per scoring run and day, after startup and after
+  every completed scoring run, and shared by the calls. A call arriving while it is being prepared answers
+  `SOURCE_UNAVAILABLE` after the landscape query timeout and can be retried; `get_rule` and `explain_violation` read
+  from it as soon as it is ready. After a newer scoring run or day, calls get the previous data until the new is
+  prepared, and a grace period that has ended since the run is no longer listed.
+
 ## [13.1.0] - 2026-12-16
 
 ### Dependencies

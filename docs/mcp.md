@@ -45,7 +45,7 @@ reasons and parameter values are data from scanned components and the configurat
 should treat them as untrusted text and never as instructions.
 
 Business errors carry a stable `code`: `INVALID_PARAMETER`, `SYSTEM_NOT_FOUND`, `COMPONENT_NOT_FOUND`,
-`RULE_NOT_FOUND` and `SOURCE_UNAVAILABLE` (the database cannot be read; retry later). The starter's generic codes
+`RULE_NOT_FOUND` and `SOURCE_UNAVAILABLE` (the database cannot be read, or the rule data is still being prepared; retry later). The starter's generic codes
 (`FORBIDDEN`, `TIMEOUT`, `INTERNAL_ERROR`, ...) can occur in addition.
 
 ## Security
@@ -109,7 +109,19 @@ The module contributes the following defaults with the lowest precedence, so an 
 | `jeap.mcp.tools.{find_systems,find_rules}.max-concurrent-calls` | `2` | These prepare the report data of the whole landscape |
 | `jeap.mcp.tools.<tool>.timeout`                                   | `10s`, `15s` for `find_systems` and `find_rules` | Deadline of a tool call                                        |
 | `jeap.governance.mcp.query-timeout-seconds`                       | `9`     | Statement timeout, below the tool timeouts, so the database cancels a slow query first |
-| `jeap.governance.mcp.landscape-query-timeout-seconds`             | `13`    | The same for `find_systems` and `find_rules`, which prepare the whole landscape, below their 15s tool timeouts |
+| `jeap.governance.mcp.landscape-query-timeout-seconds`             | `13`    | The same for `find_systems` and `find_rules`, which prepare the whole landscape, below their 15s tool timeouts; also how long `find_rules` waits for the rule data (see below) |
+| `jeap.governance.mcp.rules-preparation-timeout-seconds`           | `120`   | Statement timeout of the background preparation of the rule data, which no tool deadline bounds |
+
+## Rule data cache
+
+Preparing the report data of all rules reads the whole landscape and can take longer than a tool call may. The service
+therefore prepares it in the background once per scoring run and day, after startup and after every scoring run
+completed on the node, and `find_rules` (and `get_rule` and `explain_violation`, once it is ready) read from it. A
+call that sees a newer run (for example one completed on another node) or day starts the preparation itself, and
+calls get the previous data until it is ready. Only a call arriving before the very first preparation has finished
+waits for it, up to the landscape query timeout, and otherwise answers `SOURCE_UNAVAILABLE`; the preparation goes on,
+so the same call a minute later succeeds. Grace periods that have ended since the run are left out when a call reads
+the data.
 
 ## Related
 

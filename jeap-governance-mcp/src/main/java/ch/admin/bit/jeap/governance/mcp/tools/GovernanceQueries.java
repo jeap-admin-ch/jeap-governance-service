@@ -33,6 +33,7 @@ import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZonedDateTime;
@@ -64,6 +65,7 @@ public class GovernanceQueries {
 
     private final ReportingSystemsPreparation systemsPreparation;
     private final ReportingRulesPreparation rulesPreparation;
+    private final PreparedRulesCache preparedRules;
     private final RuleRepository ruleRepository;
     private final SystemRepository systemRepository;
     private final LastScoringRun lastScoringRun;
@@ -74,21 +76,23 @@ public class GovernanceQueries {
     @Autowired
     public GovernanceQueries(ReportingSystemsPreparation systemsPreparation,
                              ReportingRulesPreparation rulesPreparation,
+                             PreparedRulesCache preparedRules,
                              RuleRepository ruleRepository,
                              SystemRepository systemRepository,
                              LastScoringRun lastScoringRun,
                              TrendPeriod trendPeriod,
                              @Value("${spring.ai.mcp.server.name}") String serverName) {
-        this(systemsPreparation, rulesPreparation, ruleRepository, systemRepository, lastScoringRun, trendPeriod, serverName,
-                Clock.systemDefaultZone());
+        this(systemsPreparation, rulesPreparation, preparedRules, ruleRepository, systemRepository, lastScoringRun,
+                trendPeriod, serverName, Clock.systemDefaultZone());
     }
 
     GovernanceQueries(ReportingSystemsPreparation systemsPreparation, ReportingRulesPreparation rulesPreparation,
-                      RuleRepository ruleRepository, SystemRepository systemRepository,
+                      PreparedRulesCache preparedRules, RuleRepository ruleRepository, SystemRepository systemRepository,
                       LastScoringRun lastScoringRun, TrendPeriod trendPeriod,
                       String serverName, Clock clock) {
         this.systemsPreparation = systemsPreparation;
         this.rulesPreparation = rulesPreparation;
+        this.preparedRules = preparedRules;
         this.ruleRepository = ruleRepository;
         this.systemRepository = systemRepository;
         this.lastScoringRun = lastScoringRun;
@@ -197,6 +201,7 @@ public class GovernanceQueries {
     @TransactionalReadReplica(timeoutString = QueryTimeouts.LANDSCAPE_READ_TIMEOUT_SECONDS)
     @RetryOnDatabaseFailover
     public ResultPage<RuleSummary> findRules(String query, boolean activeOnly, long offset, int limit) {
+        long startedNanos = System.nanoTime();
         List<RuleDescription> knownRules = ruleRepository.getKnownRules();
         List<RuleDescription> matchingRules = knownRules.stream()
                 .filter(description -> !activeOnly || description.active())
@@ -206,7 +211,7 @@ public class GovernanceQueries {
         List<String> activeIds = matchingRules.stream().filter(RuleDescription::active)
                 .map(description -> description.ruleId().id()).toList();
         // Only a narrow search is prepared rule by rule; a broad one is cheaper as a single read of all
-        Rules rules = readRules(activeIds.size() > NARROW_SEARCH_LIMIT ? null : activeIds, knownRules);
+        Rules rules = readRules(activeIds.size() > NARROW_SEARCH_LIMIT ? null : activeIds, knownRules, startedNanos);
         List<RuleSummary> matching = matchingRules.stream()
                 .map(description -> ruleSummary(rules, description))
                 .toList();
@@ -343,21 +348,35 @@ public class GovernanceQueries {
                 .orElseThrow(() -> notFound);
     }
 
-    /** @param ruleIds the only rules to prepare, or {@code null} to prepare all */
     private Rules readRules(List<String> ruleIds, List<RuleDescription> knownRules) {
+        return readRules(ruleIds, knownRules, System.nanoTime());
+    }
+
+    /**
+     * @param ruleIds      the only rules to prepare, or {@code null} to prepare all
+     * @param startedNanos when the call started, so that waiting for the data of all rules stays within the
+     *                     transaction timeout
+     */
+    private Rules readRules(List<String> ruleIds, List<RuleDescription> knownRules, long startedNanos) {
         LocalDate today = LocalDate.now(clock);
-        LocalDate from = trendPeriod.fromDay(today);
-        Map<String, ReportingRule> prepared;
-        if (ruleIds == null) {
-            prepared = rulesPreparation.prepareAllRules(from, today).stream()
-                    .collect(Collectors.toMap(ReportingRule::getRuleId, rule -> rule));
-        } else {
-            prepared = ruleIds.stream()
-                    .map(ruleId -> rulesPreparation.prepareRule(ruleId, from, today))
-                    .flatMap(Optional::stream)
-                    .collect(Collectors.toMap(ReportingRule::getRuleId, rule -> rule));
-        }
+        List<ReportingRule> rules = ruleIds == null
+                ? preparedRules.all(Duration.ofNanos(System.nanoTime() - startedNanos))
+                : prepareRules(ruleIds, today);
+        Map<String, ReportingRule> prepared = rules.stream()
+                .filter(rule -> ruleIds == null || ruleIds.contains(rule.getRuleId()))
+                .collect(Collectors.toMap(ReportingRule::getRuleId, rule -> rule));
         return new Rules(today, source(), knownRules, ruleRepository.getActiveRuleShares(), prepared);
+    }
+
+    /** The rules from the prepared data of all rules if it is ready, else prepared one by one. */
+    private List<ReportingRule> prepareRules(List<String> ruleIds, LocalDate today) {
+        if (ruleIds.isEmpty()) {
+            return List.of();
+        }
+        return preparedRules.ifReady().orElseGet(() -> ruleIds.stream()
+                .map(ruleId -> rulesPreparation.prepareRule(ruleId, trendPeriod.fromDay(today), today))
+                .flatMap(Optional::stream)
+                .toList());
     }
 
     private RuleSummary ruleSummary(Rules rules, RuleDescription description) {
@@ -419,7 +438,10 @@ public class GovernanceQueries {
     }
 
     private List<GracePeriodComponent> gracePeriodComponents(ReportingRule rule) {
+        // The prepared data is a snapshot of the last scoring run: a grace period may have ended since
+        ZonedDateTime now = ZonedDateTime.now(clock);
         return rule.getGracePeriodComponents().stream()
+                .filter(component -> component.getGracePeriodEndsAt().isAfter(now))
                 .map(component -> {
                     RuleComment comment = RuleComment.of(component.getStateComment());
                     return new GracePeriodComponent(component.getSystemName(), component.getComponentName(),
