@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres
 to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [14.3.2] - 2026-12-31
+
+### Fixed
+- The probe requests of the security scan are no longer observed by the jEAP Reaction Observer. An instance that
+  observes its HTTP requests reported every probed endpoint as an action of a reaction without trigger, which
+  flooded its reactions with technical checks and used up the observer's limit of coarse targets. The scan now
+  creates its HTTP client with the Reaction Observer's `UnobservedRestClientBuilderFactory`; the request to the API
+  discovery service is still observed.
+
+### Dependencies
+- **ch.admin.bit.jeap:jeap-reaction-observer-http** added to `jeap-governance-secscan` (version
+  `${jeap-reaction-observer.version}` of the jEAP parent). It only provides the factory: the service still starts and
+  works without the Reaction Observer starter and with `jeap.reaction.observer.enabled=false`.
+
 ## [14.3.1] - 2026-12-30
 
 ### Dependencies

@@ -346,6 +346,13 @@ result details for flagged endpoints are persisted to SecscanFlaggedEndpoint ent
 message is persisted per system component in a SecscanState entity. A configurable endpoint filter allows to filter out
 certain APIs and endpoints from the scan, e.g. to exclude APIs or endpoints that are expected to be unprotected.
 
+The probe requests are technical checks, not part of what the service does in normal operation. They are therefore
+sent without the caller name header, so that the architecture repository does not record a relation to every probed
+component, and without the observation of the
+[jEAP Reaction Observer](https://jeap-admin-ch.github.io/docs/building-blocks/libraries/jeap-reaction-observer/getting-started),
+so that an instance observing its reactions does not report every probed endpoint as an action. The request to the API
+discovery service is a dependency of the service and is observed as usual.
+
 ```mermaid
 classDiagram
     class SecscanState {

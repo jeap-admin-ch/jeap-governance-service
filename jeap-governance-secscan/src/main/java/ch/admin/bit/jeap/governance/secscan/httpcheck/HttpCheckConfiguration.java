@@ -2,6 +2,7 @@ package ch.admin.bit.jeap.governance.secscan.httpcheck;
 
 import ch.admin.bit.jeap.governance.secscan.domain.HttpEndpointSecurityChecker;
 
+import ch.admin.bit.jeap.reaction.observer.http.UnobservedRestClientBuilderFactory;
 import ch.admin.bit.jeap.rest.tracing.AddSenderSystemHeaderToRestClient;
 import org.springframework.boot.http.client.ClientHttpRequestFactoryBuilder;
 import org.springframework.boot.http.client.HttpClientSettings;
@@ -14,7 +15,17 @@ import org.springframework.web.client.RestClient;
 @Configuration
 class HttpCheckConfiguration {
 
+    /**
+     * The probes of the security scan are no reactions of this service: built without the Reaction Observer's
+     * observation, they are neither reported as actions nor ask the probed endpoints to name their operation.
+     * The factory is available whether or not the service observes reactions.
+     */
     @Bean
+    HttpEndpointSecurityChecker httpEndpointSecurityChecker(UnobservedRestClientBuilderFactory unobservedRestClientBuilderFactory,
+                                                            HttpCheckConfigurationProperties httpCheckConfigurationProperties) {
+        return httpEndpointSecurityChecker(unobservedRestClientBuilderFactory.create(), httpCheckConfigurationProperties);
+    }
+
     HttpEndpointSecurityChecker httpEndpointSecurityChecker(RestClient.Builder restClientBuilder, HttpCheckConfigurationProperties httpCheckConfigurationProperties) {
         ClientHttpRequestFactory requestFactory = ClientHttpRequestFactoryBuilder
                 .jdk()
