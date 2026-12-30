@@ -38,7 +38,7 @@ class HttpCheckConfigurationTest {
         try {
             RestClient.Builder builder = RestClient.builder()
                     .defaultHeader(AddSenderSystemHeaderToRestClient.APPLICATION_NAME_HEADER, "governance");
-            var checker = new HttpCheckConfiguration().httpEndpointSecurityChecker(builder, new HttpCheckConfigurationProperties());
+            var checker = new HttpCheckConfiguration().createHttpEndpointSecurityChecker(builder, new HttpCheckConfigurationProperties());
 
             var result = checker.check("http://127.0.0.1:" + server.getAddress().getPort(),
                     new HttpEndpoint("/messages/{id}/conversation", "PATCH"));

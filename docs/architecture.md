@@ -350,8 +350,11 @@ The probe requests are technical checks, not part of what the service does in no
 sent without the caller name header, so that the architecture repository does not record a relation to every probed
 component, and without the observation of the
 [jEAP Reaction Observer](https://jeap-admin-ch.github.io/docs/building-blocks/libraries/jeap-reaction-observer/getting-started),
-so that an instance observing its reactions does not report every probed endpoint as an action. The request to the API
-discovery service is a dependency of the service and is observed as usual.
+so that an instance observing its reactions does not report every probed endpoint as an action (see
+[Clients without observation](https://jeap-admin-ch.github.io/docs/building-blocks/libraries/jeap-reaction-observer/http-requests#clients-without-observation)).
+The request to the API discovery service is a dependency of the service and is observed as usual. A probed service that
+observes its incoming requests can still record a probe as a trigger, if the probe reaches one of its handlers - which
+is what happens on an unprotected endpoint. Probes rejected by a security filter are not observed there.
 
 ```mermaid
 classDiagram

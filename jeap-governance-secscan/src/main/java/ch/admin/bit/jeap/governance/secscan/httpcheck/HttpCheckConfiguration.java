@@ -23,10 +23,10 @@ class HttpCheckConfiguration {
     @Bean
     HttpEndpointSecurityChecker httpEndpointSecurityChecker(UnobservedRestClientBuilderFactory unobservedRestClientBuilderFactory,
                                                             HttpCheckConfigurationProperties httpCheckConfigurationProperties) {
-        return httpEndpointSecurityChecker(unobservedRestClientBuilderFactory.create(), httpCheckConfigurationProperties);
+        return createHttpEndpointSecurityChecker(unobservedRestClientBuilderFactory.create(), httpCheckConfigurationProperties);
     }
 
-    HttpEndpointSecurityChecker httpEndpointSecurityChecker(RestClient.Builder restClientBuilder, HttpCheckConfigurationProperties httpCheckConfigurationProperties) {
+    HttpEndpointSecurityChecker createHttpEndpointSecurityChecker(RestClient.Builder restClientBuilder, HttpCheckConfigurationProperties httpCheckConfigurationProperties) {
         ClientHttpRequestFactory requestFactory = ClientHttpRequestFactoryBuilder
                 .jdk()
                 .build(HttpClientSettings.defaults()

@@ -30,7 +30,8 @@
         </dependency>
         <!-- UnobservedRestClientBuilderFactory: the probes of the security scan are no reactions of the service.
              Only provides the factory; HTTP requests are observed only with the reaction observer starter and
-             reaction model version 2. Same version as the starter of the parent, which the module requires. -->
+             reaction model version 2. Not managed by jeap-spring-boot-parent; all Reaction Observer modules must
+             share one version, hence the parent's jeap-reaction-observer.version. -->
         <dependency>
             <groupId>ch.admin.bit.jeap</groupId>
             <artifactId>jeap-reaction-observer-http</artifactId>

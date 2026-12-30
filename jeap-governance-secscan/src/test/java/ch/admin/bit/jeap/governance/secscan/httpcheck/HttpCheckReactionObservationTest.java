@@ -5,6 +5,8 @@ import ch.admin.bit.jeap.governance.secscan.domain.HttpEndpointSecurityChecker;
 import ch.admin.bit.jeap.reaction.observer.core.domain.ReactionRecorder;
 import ch.admin.bit.jeap.reaction.observer.http.ReactionObserverHttpAutoConfiguration;
 import ch.admin.bit.jeap.reaction.observer.http.UnobservedRestClientBuilderAutoConfiguration;
+import ch.admin.bit.jeap.rest.tracing.AddSenderSystemHeaderToRestClient;
+import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -13,6 +15,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.boot.restclient.RestClientCustomizer;
 import org.springframework.boot.restclient.autoconfigure.RestClientAutoConfiguration;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.context.annotation.Configuration;
@@ -34,13 +37,20 @@ import static org.mockito.Mockito.mock;
 class HttpCheckReactionObservationTest {
 
     private static final String REACTION_MODEL_VERSION_HEADER = "JEAP-REACTION-MODEL-VERSION";
+    private static final String CUSTOMIZER_HEADER = "X-Customized";
 
     private final ApplicationContextRunner contextRunner = new ApplicationContextRunner()
             .withConfiguration(AutoConfigurations.of(RestClientAutoConfiguration.class,
                     UnobservedRestClientBuilderAutoConfiguration.class, ReactionObserverHttpAutoConfiguration.class))
-            .withUserConfiguration(HttpCheckPropertiesConfiguration.class, HttpCheckConfiguration.class);
+            .withUserConfiguration(HttpCheckPropertiesConfiguration.class, HttpCheckConfiguration.class)
+            // Stands in for the customizers of the jEAP starters, e.g. the rest tracing adding the caller name
+            .withBean(RestClientCustomizer.class, () -> builder -> builder
+                    .defaultHeader(CUSTOMIZER_HEADER, "true")
+                    .defaultHeader(AddSenderSystemHeaderToRestClient.APPLICATION_NAME_HEADER, "governance"));
 
     private final List<String> receivedModelVersionHeaders = new CopyOnWriteArrayList<>();
+    private final List<String> receivedCustomizerHeaders = new CopyOnWriteArrayList<>();
+    private final List<String> receivedCallerHeaders = new CopyOnWriteArrayList<>();
     private HttpServer server;
     private String serverUrl;
 
@@ -48,8 +58,9 @@ class HttpCheckReactionObservationTest {
     void startServer() throws IOException {
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext("/api/endpoint", exchange -> {
-            String header = exchange.getRequestHeaders().getFirst(REACTION_MODEL_VERSION_HEADER);
-            receivedModelVersionHeaders.add(header == null ? "none" : header);
+            receivedModelVersionHeaders.add(header(exchange, REACTION_MODEL_VERSION_HEADER));
+            receivedCustomizerHeaders.add(header(exchange, CUSTOMIZER_HEADER));
+            receivedCallerHeaders.add(header(exchange, AddSenderSystemHeaderToRestClient.APPLICATION_NAME_HEADER));
             exchange.sendResponseHeaders(401, -1);
             exchange.close();
         });
@@ -73,6 +84,9 @@ class HttpCheckReactionObservationTest {
 
             assertThat(result.failed()).isFalse();
             assertThat(receivedModelVersionHeaders).containsExactly("none");
+            // The other customizers of the Spring Boot builder apply, the caller name is removed as before
+            assertThat(receivedCustomizerHeaders).containsExactly("true");
+            assertThat(receivedCallerHeaders).containsExactly("none");
         });
     }
 
@@ -92,7 +106,13 @@ class HttpCheckReactionObservationTest {
                     .check(serverUrl, new HttpEndpoint("/api/endpoint", "GET"));
 
             assertThat(receivedModelVersionHeaders).containsExactly("2", "none");
+            assertThat(receivedCustomizerHeaders).containsExactly("true", "true");
         });
+    }
+
+    private static String header(HttpExchange exchange, String name) {
+        String value = exchange.getRequestHeaders().getFirst(name);
+        return value == null ? "none" : value;
     }
 
     @Configuration(proxyBeanMethods = false)
